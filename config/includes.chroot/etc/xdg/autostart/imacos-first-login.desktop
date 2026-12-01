@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=iMacOS first-login setup
+Exec=/usr/local/bin/imacos-first-login
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1
+NoDisplay=true

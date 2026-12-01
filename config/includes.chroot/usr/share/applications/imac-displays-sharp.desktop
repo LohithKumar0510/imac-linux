@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Displays: Sharp (4K 30 Hz)
+Exec=konsole --hold -e /usr/local/bin/imac-displays sharp
+Icon=preferences-desktop-display
+Categories=Settings;

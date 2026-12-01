@@ -1,0 +1,19 @@
+# Core system, boot, firmware
+sudo
+ca-certificates
+curl
+network-manager
+dkms
+build-essential
+efibootmgr
+grub-efi-amd64
+os-prober
+intel-microcode
+firmware-linux-free
+firmware-linux-nonfree
+firmware-misc-nonfree
+zram-tools
+lm-sensors
+pciutils
+usbutils
+bolt

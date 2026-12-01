@@ -1,0 +1,4 @@
+# Compressed swap in RAM (no swap partition needed on the HDD).
+ALGO=zstd
+PERCENT=40
+PRIORITY=100

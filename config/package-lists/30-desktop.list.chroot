@@ -1,0 +1,29 @@
+# KDE Plasma 5.27 LTS, X11 session only
+plasma-desktop
+plasma-workspace
+kwin-x11
+sddm
+systemsettings
+plasma-nm
+plasma-pa
+bluedevil
+powerdevil
+kscreen
+kinfocenter
+plasma-systemmonitor
+polkit-kde-agent-1
+xdg-desktop-portal-kde
+kde-config-gtk-style
+kde-config-sddm
+kde-config-screenlocker
+plasma-thunderbolt
+pipewire-audio
+wireplumber
+# macOS-style pieces
+qt5-style-kvantum
+appmenu-gtk3-module
+appmenu-gtk2-module
+fonts-inter
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-liberation2

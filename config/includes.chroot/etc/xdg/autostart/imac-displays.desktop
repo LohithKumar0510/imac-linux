@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=iMacOS display layout
+Exec=sh -c "sleep 4; /usr/local/bin/imac-displays apply"
+OnlyShowIn=KDE;
+NoDisplay=true

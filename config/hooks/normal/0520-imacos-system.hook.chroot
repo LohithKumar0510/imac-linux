@@ -1,0 +1,14 @@
+#!/bin/bash
+set -uo pipefail
+# /tmp in RAM
+[ -e /usr/share/systemd/tmp.mount ] && cp /usr/share/systemd/tmp.mount /etc/systemd/system/tmp.mount && systemctl enable tmp.mount
+systemctl enable imacos-firstboot.service
+systemctl enable zramswap.service 2>/dev/null || true
+systemctl enable sddm.service 2>/dev/null || true
+# Boot must not wait for the network, and update checks must not wake the disk at login
+systemctl mask NetworkManager-wait-online.service
+f=/etc/xdg/autostart/org.kde.discover.notifier.desktop
+[ -e "$f" ] && printf '\nHidden=true\n' >> "$f"
+# Flathub (best effort here; imacos-firstboot retries on the installed system)
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+exit 0

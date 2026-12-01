@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# imacos-keys mac  -> the Cmd keys act as Ctrl, so Cmd+C / Cmd+V / Cmd+T / Cmd+W work
+# imacos-keys pc   -> standard layout (Cmd is the Meta/Super key)
+# In mac mode Cmd no longer sends Meta: the launcher moves to Cmd+Space as Ctrl+Space.
+set -euo pipefail
+case "${1:-}" in
+  mac)
+    kwriteconfig5 --file kxkbrc --group Layout --key ResetOldOptions true
+    kwriteconfig5 --file kxkbrc --group Layout --key Options altwin:ctrl_win
+    kwriteconfig5 --file kglobalshortcutsrc --group org.kde.krunner.desktop --key _launch \
+      "Ctrl+Space	Alt+F2	Search,Alt+Space	Alt+F2	Search,KRunner"
+    setxkbmap -option altwin:ctrl_win ;;
+  pc)
+    kwriteconfig5 --file kxkbrc --group Layout --key ResetOldOptions true
+    kwriteconfig5 --file kxkbrc --group Layout --key Options ""
+    kwriteconfig5 --file kglobalshortcutsrc --group org.kde.krunner.desktop --key _launch \
+      "Meta+Space	Alt+Space	Alt+F2	Search,Alt+Space	Alt+F2	Search,KRunner"
+    setxkbmap -option ;;
+  *) sed -n '2,4p' "$0" | sed 's/^# //'; exit 1 ;;
+esac
+echo "Done. Log out and back in for the launcher shortcut to follow."

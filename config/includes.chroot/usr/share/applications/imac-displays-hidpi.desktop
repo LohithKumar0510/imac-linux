@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Displays: HiDPI (4K 2x)
+Exec=konsole --hold -e /usr/local/bin/imac-displays hidpi
+Icon=preferences-desktop-display
+Categories=Settings;

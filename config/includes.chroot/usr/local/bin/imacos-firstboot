@@ -1,0 +1,21 @@
+#!/bin/sh
+# One-time tuning of the INSTALLED system (never runs in the live session).
+set -u
+mkdir -p /var/lib/imacos
+
+# noatime + longer journal commit on the ext4 root: fewer writes to the HDD
+if grep -Eq '^[^#]+[[:space:]]/[[:space:]]+ext4[[:space:]]' /etc/fstab && ! grep -Eq '^[^#]+[[:space:]]/[[:space:]]+ext4[[:space:]]+[^[:space:]]*noatime' /etc/fstab; then
+  cp /etc/fstab /etc/fstab.imacos-backup
+  awk '$1 !~ /^#/ && $2 == "/" && $3 == "ext4" { $4 = $4 ",noatime,commit=60" } { print }' /etc/fstab.imacos-backup > /etc/fstab
+fi
+
+# Flathub, in case it could not be added while the image was built
+if command -v flatpak >/dev/null; then
+  flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+fi
+
+for unit in preload.service mbpfan.service zramswap.service; do
+  systemctl list-unit-files "$unit" >/dev/null 2>&1 && systemctl enable --now "$unit" >/dev/null 2>&1
+done
+
+touch /var/lib/imacos/firstboot-done

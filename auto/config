@@ -1,0 +1,23 @@
+#!/bin/sh
+# iMacOS Linux - live-build configuration (Debian 12 "bookworm", amd64)
+set -e
+lb config noauto \
+  --distribution bookworm \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --binary-images iso-hybrid \
+  --bootloaders "syslinux,grub-efi" \
+  --debian-installer none \
+  --linux-flavours amd64 \
+  --linux-packages "linux-image linux-headers" \
+  --apt-recommends true \
+  --firmware-chroot false \
+  --firmware-binary false \
+  --security true \
+  --updates true \
+  --memtest none \
+  --iso-application "iMacOS Linux" \
+  --iso-publisher "iMacOS Linux" \
+  --iso-volume "IMACOS" \
+  --bootappend-live "boot=live components quiet splash" \
+  "${@}"

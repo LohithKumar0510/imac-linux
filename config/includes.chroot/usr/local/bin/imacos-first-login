@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Runs once per user at first Plasma login: applies the iMacOS look and the
+# Mac-style shortcuts. Re-apply any time with:  imacos-first-login --force
+set -u
+MARK="${XDG_CONFIG_HOME:-$HOME/.config}/imacos/first-login-done"
+if [ "${1:-}" != "--force" ] && [ -e "$MARK" ]; then exit 0; fi
+mkdir -p "$(dirname "$MARK")"
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# Colours, icons, cursor, window decoration, widget style, Plasma theme
+have plasma-apply-lookandfeel && plasma-apply-lookandfeel -a org.imacos.desktop
+have plasma-apply-colorscheme && plasma-apply-colorscheme WhiteSur
+have plasma-apply-desktoptheme && plasma-apply-desktoptheme WhiteSur
+have plasma-apply-cursortheme && plasma-apply-cursortheme WhiteSur-cursors
+
+# Qt widget style (Kvantum, opaque variant: no blur needed)
+mkdir -p "$HOME/.config/Kvantum"
+[ -e "$HOME/.config/Kvantum/kvantum.kvconfig" ] || printf '[General]\ntheme=WhiteSur-opaque\n' > "$HOME/.config/Kvantum/kvantum.kvconfig"
+
+# GTK apps follow along
+if have qdbus; then
+  qdbus org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme WhiteSur-Light >/dev/null 2>&1
+fi
+mkdir -p "$HOME/.config/gtk-3.0"
+[ -e "$HOME/.config/gtk-3.0/settings.ini" ] || cat > "$HOME/.config/gtk-3.0/settings.ini" <<INI
+[Settings]
+gtk-theme-name=WhiteSur-Light
+gtk-icon-theme-name=WhiteSur
+gtk-cursor-theme-name=WhiteSur-cursors
+gtk-font-name=Inter 10
+gtk-decoration-layout=close,minimize,maximize:
+gtk-modules=appmenu-gtk-module
+INI
+
+if have kwriteconfig5; then
+  # Traffic-light buttons on the left
+  kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+  kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key theme __aurorae__svg__WhiteSur
+  kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
+  kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
+  # Spotlight-style launcher on Cmd+Space
+  kwriteconfig5 --file kglobalshortcutsrc --group org.kde.krunner.desktop --key _launch \
+    "Meta+Space	Alt+Space	Alt+F2	Search,Alt+Space	Alt+F2	Search,KRunner"
+  # Overview (Mission Control) on Cmd+Up
+  kwriteconfig5 --file kglobalshortcutsrc --group kwin --key Overview "Meta+Up	Meta+W,Meta+W,Toggle Overview"
+fi
+have qdbus && qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1
+
+touch "$MARK"

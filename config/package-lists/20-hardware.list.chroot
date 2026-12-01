@@ -1,0 +1,13 @@
+# NVIDIA Kepler: 470 legacy series (last branch that supports Kepler)
+nvidia-tesla-470-driver
+nvidia-tesla-470-kernel-dkms
+nvidia-settings-tesla-470
+nvidia-tesla-470-vdpau-driver
+vdpauinfo
+# Broadcom BCM4360 Wi-Fi (proprietary wl driver)
+broadcom-sta-dkms
+# X11 (required by the 470 driver; it cannot run a Plasma Wayland session)
+xserver-xorg
+xserver-xorg-input-libinput
+x11-xserver-utils
+x11-utils

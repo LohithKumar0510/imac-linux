@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Optional apps from Flathub, grouped. Usage: imacos-apps list | imacos-apps install <group>...
+set -euo pipefail
+declare -A APPS=(
+  [messaging]="org.signal.Signal org.telegram.desktop com.discordapp.Discord com.slack.Slack us.zoom.Zoom"
+  [office]="org.onlyoffice.desktopeditors"
+  [creative]="org.kde.kdenlive org.darktable.Darktable org.audacityteam.Audacity"
+  [media]="com.spotify.Client org.videolan.VLC"
+  [dev]="com.visualstudio.code"
+)
+case "${1:-list}" in
+  list)
+    for g in "${!APPS[@]}"; do printf '%-10s %s\n' "$g" "${APPS[$g]}"; done | sort ;;
+  install)
+    shift
+    [ "$#" -gt 0 ] || { echo "usage: imacos-apps install <group>..." >&2; exit 1; }
+    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    for g in "$@"; do
+      [ -n "${APPS[$g]:-}" ] || { echo "unknown group: $g" >&2; exit 1; }
+      # shellcheck disable=SC2086
+      flatpak install -y flathub ${APPS[$g]}
+    done ;;
+  *) echo "usage: imacos-apps list | imacos-apps install <group>..." >&2; exit 1 ;;
+esac

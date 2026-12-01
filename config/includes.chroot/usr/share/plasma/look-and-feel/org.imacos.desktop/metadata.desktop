@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=iMacOS
+Comment=Top menu bar, centred dock, WhiteSur styling
+Type=Service
+X-KDE-ServiceTypes=Plasma/LookAndFeel
+X-KDE-PluginInfo-Name=org.imacos.desktop
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-License=GPL-3.0
+X-Plasma-MainScript=defaults

@@ -1,0 +1,44 @@
+name: Build iMacOS ISO
+
+# Run it by hand: Actions tab -> "Build iMacOS ISO" -> Run workflow.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out the kit
+        uses: actions/checkout@v4
+
+      - name: Free disk space (the build needs about 20 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+
+      - name: Build the ISO
+        run: |
+          chmod +x build.sh scripts/*.sh
+          ./build.sh
+
+      - name: Show the result
+        if: always()
+        run: ls -lah out/ || true
+
+      - name: Upload the ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: imacos-linux-iso
+          path: out/*.iso
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: out/build.log
+          if-no-files-found: ignore

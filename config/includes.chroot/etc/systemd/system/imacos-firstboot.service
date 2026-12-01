@@ -1,0 +1,12 @@
+[Unit]
+Description=iMacOS one-time setup on the installed system
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/var/lib/imacos/firstboot-done
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/imacos-firstboot
+
+[Install]
+WantedBy=multi-user.target

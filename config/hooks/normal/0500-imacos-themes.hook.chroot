@@ -1,0 +1,46 @@
+#!/bin/bash
+# Install the WhiteSur theme family system-wide from the sources that
+# scripts/fetch-themes.sh placed in the image, then remove the sources.
+set -euo pipefail
+SRC=/opt/imacos-themes-src
+[ -d "$SRC" ] || { echo "E: $SRC missing - run scripts/fetch-themes.sh before lb build"; exit 1; }
+export HOME=/root
+mkdir -p /usr/share/Kvantum /usr/share/aurorae/themes /usr/share/color-schemes \
+         /usr/share/plasma/desktoptheme /usr/share/plasma/look-and-feel \
+         /usr/share/wallpapers /usr/share/icons /usr/share/themes
+
+# Plasma theme, colour schemes, window decorations, Kvantum, wallpapers
+( cd "$SRC/WhiteSur-kde" && bash ./install.sh )
+cp -r "$SRC/WhiteSur-kde/Kvantum/WhiteSur-opaque" "$SRC/WhiteSur-kde/Kvantum/WhiteSur" /usr/share/Kvantum/
+
+# Login screen (Plasma 5 variant)
+mkdir -p /usr/share/sddm/themes
+for c in light dark; do
+  d="/usr/share/sddm/themes/WhiteSur-$c"
+  cp -rT "$SRC/WhiteSur-kde/sddm/WhiteSur-5.0" "$d"
+  cp "$SRC/WhiteSur-kde/sddm/images/background-$c.jpeg" "$d/background.jpeg"
+  cp "$SRC/WhiteSur-kde/sddm/images/preview-$c.jpeg" "$d/preview.jpeg"
+  sed -i "/Name=/s/WhiteSur/WhiteSur-$c/; /Theme-Id=/s/WhiteSur/WhiteSur-$c/" "$d/metadata.desktop"
+  sed -i "s/WhiteSur/WhiteSur-$c/g" "$d/Main.qml"
+done
+
+# GTK theme: prebuilt release tarballs (no sassc needed)
+mkdir -p /usr/share/themes
+for v in Light Dark; do
+  tar -xf "$SRC/WhiteSur-gtk-theme/release/WhiteSur-$v.tar.xz" -C /usr/share/themes
+done
+
+# Icons (-p: KDE logo on the launcher button) and cursors
+( cd "$SRC/WhiteSur-icon-theme" && bash ./install.sh -d /usr/share/icons -p )
+cp -rT "$SRC/WhiteSur-cursors/dist" /usr/share/icons/WhiteSur-cursors
+
+rm -rf /opt/imacos-themes-src
+
+for need in /usr/share/color-schemes/WhiteSur.colors /usr/share/plasma/desktoptheme/WhiteSur \
+            /usr/share/aurorae/themes/WhiteSur /usr/share/icons/WhiteSur/index.theme \
+            /usr/share/icons/WhiteSur-cursors/index.theme \
+            /usr/share/themes/WhiteSur-Light /usr/share/Kvantum/WhiteSur-opaque /usr/share/Kvantum/WhiteSur \
+            /usr/share/sddm/themes/WhiteSur-light/Main.qml /usr/share/wallpapers/WhiteSur-light; do
+  [ -e "$need" ] || { echo "E: theme install incomplete: $need"; exit 1; }
+done
+echo "I: WhiteSur themes installed"

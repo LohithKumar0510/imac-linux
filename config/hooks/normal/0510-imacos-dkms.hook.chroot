@@ -1,0 +1,18 @@
+#!/bin/bash
+# Build the NVIDIA 470 and Broadcom wl modules for the kernel that ships in
+# the image (the build host's running kernel is irrelevant), and refuse to
+# produce an ISO without the NVIDIA module: nouveau is blacklisted by the
+# driver package, so a missing module means an unaccelerated desktop.
+set -euo pipefail
+found=0
+for dir in /lib/modules/*; do
+  kver="$(basename "$dir")"
+  [ -e "/lib/modules/$kver/build" ] || continue
+  dkms autoinstall -k "$kver" || true
+  if find "/lib/modules/$kver" -name 'nvidia*.ko*' | grep -q .; then found=1; fi
+  find "/lib/modules/$kver" -name 'wl.ko*' | grep -q . || echo "W: Broadcom wl module not built for $kver (Wi-Fi will need Ethernet + 'dkms autoinstall')"
+  depmod "$kver"
+done
+dkms status || true
+[ "$found" = 1 ] || { echo "E: NVIDIA 470 kernel module was not built - see the dkms make.log above"; exit 1; }
+update-initramfs -u -k all

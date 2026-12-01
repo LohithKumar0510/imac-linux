@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Displays: Smooth (1440p 60 Hz)
+Exec=konsole --hold -e /usr/local/bin/imac-displays smooth
+Icon=preferences-desktop-display
+Categories=Settings;

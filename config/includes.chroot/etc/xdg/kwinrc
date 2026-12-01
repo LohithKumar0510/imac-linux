@@ -1,0 +1,26 @@
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__WhiteSur
+ButtonsOnLeft=XIA
+ButtonsOnRight=
+
+[Compositing]
+Backend=OpenGL
+LatencyPolicy=Low
+
+[Plugins]
+# Blur and background contrast are the expensive effects on a 1 GB Kepler
+# card driving 1440p + 4K. Everything else is cheap.
+blurEnabled=false
+contrastEnabled=false
+overviewEnabled=true
+magiclampEnabled=true
+squashEnabled=false
+wobblywindowsEnabled=false
+
+[Effect-overview]
+# Top-left hot corner opens the overview (Mission Control equivalent)
+BorderActivate=7
+
+[Windows]
+Placement=Centered

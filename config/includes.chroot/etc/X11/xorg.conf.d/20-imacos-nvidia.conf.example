@@ -1,0 +1,8 @@
+# NOT active (rename to .conf to use). Only needed if the monitor's
+# 3840x2160 @ 30 Hz mode is missing from `xrandr` even though the monitor
+# supports it. Replace DP-1 with the output name shown by `imac-displays status`.
+Section "Device"
+    Identifier "Kepler"
+    Driver     "nvidia"
+    Option     "ModeValidation" "DP-1: AllowNonEdidModes, NoEdidMaxPClkCheck"
+EndSection

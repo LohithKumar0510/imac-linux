@@ -1,0 +1,8 @@
+# Nice-to-have. scripts/preflight.sh drops any of these that the archive lacks,
+# instead of failing the build.
+preload
+mbpfan
+haruna
+fonts-jetbrains-mono
+thunderbird
+libreoffice-style-breeze

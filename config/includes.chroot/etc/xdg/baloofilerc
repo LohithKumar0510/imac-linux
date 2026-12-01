@@ -1,0 +1,3 @@
+[Basic Settings]
+# File indexing is the single biggest source of HDD thrash on KDE.
+Indexing-Enabled=false

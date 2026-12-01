@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Id": "org.imacos.desktop",
+        "Name": "iMacOS",
+        "Description": "Top menu bar, centred dock, WhiteSur styling",
+        "License": "GPL-3.0",
+        "Version": "1.0"
+    },
+    "X-Plasma-MainScript": "defaults"
+}

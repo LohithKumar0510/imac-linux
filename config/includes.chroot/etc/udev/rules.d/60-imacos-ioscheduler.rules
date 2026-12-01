@@ -1,0 +1,2 @@
+# BFQ keeps the desktop responsive while something else hammers the HDD.
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq", ATTR{bdi/read_ahead_kb}="1024"

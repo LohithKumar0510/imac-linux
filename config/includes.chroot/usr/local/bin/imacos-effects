@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# imacos-effects blur on   -> translucent menu bar, dock and windows (closest to macOS)
+# imacos-effects blur off  -> flat and fast (default; use this with the 4K monitor)
+# Blur costs GPU time every frame. On the 1 GB Kepler card it is comfortable on the
+# iMac panel alone, and noticeably heavier once a 4K monitor is attached.
+set -euo pipefail
+case "${1:-} ${2:-}" in
+  "blur on")  state=true;  kv=WhiteSur ;;
+  "blur off") state=false; kv=WhiteSur-opaque ;;
+  *) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
+kwriteconfig5 --file kwinrc --group Plugins --key blurEnabled "$state"
+kwriteconfig5 --file kwinrc --group Plugins --key contrastEnabled "$state"
+mkdir -p "$HOME/.config/Kvantum"
+kwriteconfig5 --file "$HOME/.config/Kvantum/kvantum.kvconfig" --group General --key theme "$kv"
+qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+echo "Blur $state. Restart open apps to pick up the matching widget style."

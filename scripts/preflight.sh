@@ -5,7 +5,9 @@
 # Must run on Debian bookworm with contrib/non-free enabled (build.sh does this).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-exists() { apt-cache show "$1" 2>/dev/null | grep -q '^Package:'; }
+# No pipe here: grep -q would close it early, apt-cache would die of SIGPIPE, and
+# `set -o pipefail` would then report real packages as missing.
+exists() { apt-cache show --no-all-versions "$1" >/dev/null 2>&1; }
 missing=()
 for list in config/package-lists/*.list.chroot; do
   keep=()

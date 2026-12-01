@@ -181,3 +181,18 @@ config/includes.chroot/           files copied into the system:
 
 Theme sources: github.com/vinceliuice (WhiteSur-kde, -gtk-theme, -icon-theme,
 -cursors), GPL-3.0.
+
+## Alternative: revamp a stock Debian 12 KDE install (no custom ISO)
+
+Install the official Debian 12 KDE live ISO, then:
+
+```
+sudo apt install -y git
+git clone https://github.com/LohithKumar0510/imac-linux
+cd imac-linux && sudo bash postinstall/imacos-revamp.sh
+sudo reboot
+```
+
+The script enables non-free, installs the NVIDIA 470 Kepler driver, the WhiteSur
+themes, the menu-bar/dock layout and the HDD tuning. Debian 12 is required:
+Ubuntu has retired the 470 driver.

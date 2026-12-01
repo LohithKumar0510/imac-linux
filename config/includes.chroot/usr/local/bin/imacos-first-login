@@ -8,7 +8,7 @@ mkdir -p "$(dirname "$MARK")"
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # Colours, icons, cursor, window decoration, widget style, Plasma theme
-have plasma-apply-lookandfeel && plasma-apply-lookandfeel -a org.imacos.desktop
+have plasma-apply-lookandfeel && { plasma-apply-lookandfeel -a org.imacos.desktop --resetLayout || plasma-apply-lookandfeel -a org.imacos.desktop; }
 have plasma-apply-colorscheme && plasma-apply-colorscheme WhiteSur
 have plasma-apply-desktoptheme && plasma-apply-desktoptheme WhiteSur
 have plasma-apply-cursortheme && plasma-apply-cursortheme WhiteSur-cursors

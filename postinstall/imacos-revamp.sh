@@ -128,6 +128,11 @@ cp -a "$INC/." /
 chmod +x /usr/local/bin/imac-displays /usr/local/bin/imacos-*
 
 step "Services and HDD tuning"
+# NVIDIA 470 cannot run Plasma Wayland: hide that session so the login screen uses X11
+if [ -e /usr/share/wayland-sessions/plasma.desktop ]; then
+  dpkg-divert --quiet --local --rename --divert /usr/share/wayland-sessions/plasma.desktop.imacos-disabled \
+    --add /usr/share/wayland-sessions/plasma.desktop
+fi
 [ -e /usr/share/systemd/tmp.mount ] && cp /usr/share/systemd/tmp.mount /etc/systemd/system/tmp.mount && systemctl enable tmp.mount
 systemctl daemon-reload
 systemctl enable zramswap.service sddm.service 2>/dev/null || true

@@ -1,8 +1,7 @@
 // iMacOS default layout for Plasma 5.27: menu bar on top, dock at the bottom.
-var plasma = getApiVersion(1);
 
 // ---- menu bar ----
-var bar = new plasma.Panel;
+var bar = new Panel;
 bar.location = "top";
 bar.height = Math.round(gridUnit * 1.6);
 
@@ -22,7 +21,7 @@ clock.writeConfig("dateFormat", "custom");
 clock.writeConfig("customDateFormat", "ddd d MMM");
 
 // ---- dock ----
-var dock = new plasma.Panel;
+var dock = new Panel;
 dock.location = "bottom";
 dock.height = Math.round(gridUnit * 3.2);
 dock.alignment = "center";

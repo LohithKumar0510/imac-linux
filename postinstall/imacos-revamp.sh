@@ -143,7 +143,7 @@ update-initramfs -u
 # Let every existing user re-run the look at next login
 for h in /home/*; do rm -f "$h/.config/imacos/first-login-done"; done
 
-dkms status | grep -qi nvidia || { echo "E: NVIDIA module was not built - check: dkms status"; exit 1; }
+dkms status 2>/dev/null | grep -i nvidia >/dev/null || { echo "E: NVIDIA module was not built - check: dkms status"; exit 1; }
 
 cat <<MSG
 

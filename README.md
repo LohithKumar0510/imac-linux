@@ -196,3 +196,5 @@ sudo reboot
 The script enables non-free, installs the NVIDIA 470 Kepler driver, the WhiteSur
 themes, the menu-bar/dock layout and the HDD tuning. Debian 12 is required:
 Ubuntu has retired the 470 driver.
+
+No internet on the iMac? See `offline/README.md` for building an offline bundle.

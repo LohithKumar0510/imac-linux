@@ -1,0 +1,6 @@
+linux-image-amd64 linux-headers-amd64 dkms build-essential
+nvidia-tesla-470-driver nvidia-tesla-470-kernel-dkms nvidia-settings-tesla-470
+xserver-xorg xserver-xorg-input-libinput x11-xserver-utils x11-utils vdpauinfo
+kwin-x11 sddm plasma-desktop plasma-workspace
+qt5-style-kvantum appmenu-gtk3-module appmenu-gtk2-module fonts-inter
+zram-tools flatpak plasma-discover-backend-flatpak git curl xz-utils

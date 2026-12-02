@@ -26,40 +26,46 @@ if [ "${ID:-}" != debian ] || [ "${VERSION_ID:-}" != 12 ]; then
 fi
 export DEBIAN_FRONTEND=noninteractive
 
+# Offline mode:  sudo IMACOS_OFFLINE=/path/to/imac-linux/offline/bundle bash postinstall/imacos-revamp.sh
+# (the path must be absolute and contain no spaces; see offline/README.md)
+OFFLINE="${IMACOS_OFFLINE:-}"
+APT_O=()
+if [ -n "$OFFLINE" ]; then
+  [ -f "$OFFLINE/repo/Packages.gz" ] || { echo "E: $OFFLINE/repo/Packages.gz not found"; exit 1; }
+  echo "deb [trusted=yes] file:$OFFLINE/repo ./" > /etc/apt/imacos-offline.list
+  APT_O=(-o Dir::Etc::sourcelist=/etc/apt/imacos-offline.list -o Dir::Etc::sourceparts=-)
+fi
+
 step() { printf '\n==> %s\n' "$*"; }
 
 step "Enabling contrib / non-free / non-free-firmware"
 shopt -s nullglob
-for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
+[ -n "$OFFLINE" ] || for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
   sed -Ei '/^deb(-src)? .*debian/ { /non-free-firmware/! s/ main( |$)/ main contrib non-free non-free-firmware\1/ }' "$f"
 done
-for f in /etc/apt/sources.list.d/*.sources; do
+[ -n "$OFFLINE" ] || for f in /etc/apt/sources.list.d/*.sources; do
   grep -q '^Components:.*non-free-firmware' "$f" || sed -Ei '/^Components:/ s/$/ contrib non-free non-free-firmware/' "$f"
 done
-apt-get update
+apt-get "${APT_O[@]}" update
 
-have_pkg() { apt-cache show --no-all-versions "$1" >/dev/null 2>&1; }
+have_pkg() { apt-cache "${APT_O[@]}" show --no-all-versions "$1" >/dev/null 2>&1; }
 install_pkgs() {            # required: fail if any is missing
   local missing=()
   for p in "$@"; do have_pkg "$p" || missing+=("$p"); done
   [ ${#missing[@]} -eq 0 ] || { echo "E: not in the archive: ${missing[*]}"; exit 1; }
-  apt-get install -y --no-install-recommends "$@"
+  apt-get "${APT_O[@]}" install -y --no-install-recommends "$@"
 }
 install_optional() {        # best effort
   local ok=()
   for p in "$@"; do have_pkg "$p" && ok+=("$p") || echo "I: skipping unavailable $p"; done
-  [ ${#ok[@]} -eq 0 ] || apt-get install -y --no-install-recommends "${ok[@]}" || true
+  [ ${#ok[@]} -eq 0 ] || apt-get "${APT_O[@]}" install -y --no-install-recommends "${ok[@]}" || true
 }
 
 step "Installing NVIDIA 470 (Kepler), X11 session and Mac-style dependencies"
-install_pkgs linux-headers-amd64 dkms build-essential \
-  nvidia-tesla-470-driver nvidia-tesla-470-kernel-dkms nvidia-settings-tesla-470 \
-  xserver-xorg xserver-xorg-input-libinput x11-xserver-utils x11-utils vdpauinfo \
-  kwin-x11 sddm plasma-desktop plasma-workspace \
-  qt5-style-kvantum appmenu-gtk3-module appmenu-gtk2-module fonts-inter \
-  zram-tools flatpak plasma-discover-backend-flatpak git curl xz-utils
-install_optional nvidia-tesla-470-vdpau-driver broadcom-sta-dkms preload mbpfan \
-  fonts-jetbrains-mono libreoffice-style-breeze mpv
+mapfile -t REQ < <(grep -v '^#' "$ROOT/postinstall/packages.required" | tr -s ' \n' '\n' | sed '/^$/d')
+mapfile -t OPT < <(grep -v '^#' "$ROOT/postinstall/packages.optional" | tr -s ' \n' '\n' | sed '/^$/d')
+install_pkgs "${REQ[@]}"
+install_optional "${OPT[@]}"
 
 step "Fetching WhiteSur themes at pinned commits"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
@@ -70,6 +76,10 @@ declare -A PIN=(
   [WhiteSur-cursors]=e190baf618ed95ee217d2fd45589bd309b37672b
 )
 SRC="$WORK/src"
+if [ -n "$OFFLINE" ]; then
+  [ -d "$OFFLINE/themes-src/WhiteSur-kde" ] || { echo "E: $OFFLINE/themes-src missing"; exit 1; }
+  SRC="$OFFLINE/themes-src"
+else
 for repo in "${!PIN[@]}"; do
   git init -q "$WORK/$repo"
   git -C "$WORK/$repo" remote add origin "https://github.com/vinceliuice/$repo"
@@ -81,6 +91,7 @@ for repo in "${!PIN[@]}"; do
     git -C "$WORK/$repo" archive FETCH_HEAD | tar -x -C "$SRC/$repo"
   fi
 done
+fi
 
 step "Installing WhiteSur system-wide"
 export HOME=/root
